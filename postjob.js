@@ -1,69 +1,86 @@
-document.addEventListener("DOMContentLoaded", () => {
 
-    // ==============================
-    // CHECK LOGIN + EMPLOYER ROLE
-    // ==============================
+document.addEventListener("DOMContentLoaded", () => {
 
     const userEmail = localStorage.getItem("userEmail");
     const userRole = localStorage.getItem("userRole");
 
-    // Not logged in
     if (!userEmail) {
-
         alert("Please login first.");
-
         window.location.href = "login.html";
-
         return;
     }
 
-    // Logged in but NOT employer
     if (userRole !== "employer") {
-
         alert("Only employers can post jobs.");
-
         window.location.href = "jobseeker.html";
-
         return;
     }
-
-
-    // ==============================
-    // JOB FORM
-    // ==============================
 
     const form = document.getElementById("jobForm");
     const message = document.getElementById("message");
 
+    // MAP SETUP
+    const map = L.map("employerMap").setView([28.6139, 77.2090], 11);
 
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap contributors"
+    }).addTo(map);
+
+    let marker = null;
+
+    map.on("click", (event) => {
+
+        const latitude = event.latlng.lat;
+        const longitude = event.latlng.lng;
+
+        document.getElementById("latitude").value = latitude;
+        document.getElementById("longitude").value = longitude;
+
+        if (marker) {
+            map.removeLayer(marker);
+        }
+
+        marker = L.marker([latitude, longitude]).addTo(map);
+
+        document.getElementById("mapMessage").innerText =
+            "Location selected successfully!";
+
+    });
+
+
+    // JOB FORM
     form.addEventListener("submit", async (event) => {
 
         event.preventDefault();
 
+        const latitude = document.getElementById("latitude").value;
+        const longitude = document.getElementById("longitude").value;
+
+        if (!latitude || !longitude) {
+            message.innerText = "Please select job location on the map.";
+            return;
+        }
 
         const jobData = {
 
-            jobTitle:
-                document.getElementById("jobTitle").value.trim(),
+            jobTitle: document.getElementById("jobTitle").value.trim(),
 
-            shopName:
-                document.getElementById("shopName").value.trim(),
+            shopName: document.getElementById("shopName").value.trim(),
 
-            location:
-                document.getElementById("location").value.trim(),
+            location: document.getElementById("location").value.trim(),
 
-            salary:
-                document.getElementById("salary").value.trim(),
+            latitude: Number(latitude),
 
-            workingHours:
-                document.getElementById("workingHours").value.trim(),
+            longitude: Number(longitude),
 
-            description:
-                document.getElementById("description").value.trim(),
+            salary: document.getElementById("salary").value.trim(),
+
+            workingHours: document.getElementById("workingHours").value.trim(),
+
+            description: document.getElementById("description").value.trim(),
 
             employerEmail: userEmail
         };
-
 
         try {
 
@@ -80,31 +97,36 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
             );
 
-
             const data = await response.json();
-
 
             if (response.ok) {
 
-                message.innerText =
-                    "Job posted successfully!";
+                message.innerText = "Job posted successfully!";
 
                 form.reset();
 
+                if (marker) {
+                    map.removeLayer(marker);
+                    marker = null;
+                }
+
+                document.getElementById("latitude").value = "";
+                document.getElementById("longitude").value = "";
+
+                document.getElementById("mapMessage").innerText =
+                    "Click on the map to select job location.";
+
             } else {
 
-                message.innerText =
-                    data.message || "Failed to post job";
+                message.innerText = data.message || "Failed to post job";
 
             }
-
 
         } catch (error) {
 
             console.error("POST JOB ERROR:", error);
 
-            message.innerText =
-                "Cannot connect to server.";
+            message.innerText = "Cannot connect to server.";
 
         }
 
