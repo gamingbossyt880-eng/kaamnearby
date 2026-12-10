@@ -1,210 +1,134 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
-
     <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Job Seeker - Kaam Nearby</title>
 
-    <link rel="stylesheet"
-          href="style.css">
+    <link rel="stylesheet" href="style.css">
 
+    <!-- Leaflet Map CSS -->
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    >
+
+    <style>
+        .jobs-map-section {
+            margin: 25px 0;
+            padding: 20px;
+            background: #fff;
+            border-radius: 12px;
+        }
+
+        #jobsMap {
+            width: 100%;
+            height: 380px;
+            border-radius: 10px;
+            z-index: 1;
+        }
+
+        .map-info {
+            margin-bottom: 12px;
+            color: #555;
+        }
+    </style>
 </head>
-    <script src="welcome.js"></script>
-
 
 <body>
 
-
-    <!-- =========================================
-         HEADER
-    ========================================== -->
-
+    <!-- HEADER -->
     <header>
-
         <div class="logo">
             Kaam Nearby
         </div>
 
-
         <nav>
-
-            <a href="index.html">
-                Home
-            </a>
-
-            <a href="myapplications.html">
-                My Applications
-            </a>
-
-            <a href="profile.html">
-                My Profile
-            </a>
-
-            <a href="login.html">
-                Logout
-            </a>
-
+            <a href="index.html">Home</a>
+            <a href="myapplications.html">My Applications</a>
+            <a href="profile.html">My Profile</a>
+            <a href="login.html">Logout</a>
         </nav>
-
     </header>
 
-
-
-    <!-- =========================================
-         MAIN
-    ========================================== -->
-
+    <!-- MAIN -->
     <main>
 
-
-        <!-- =====================================
-             DASHBOARD INTRO
-        ====================================== -->
-
+        <!-- DASHBOARD INTRO -->
         <div class="dashboard-card">
 
+            <h1>Job Seeker Dashboard</h1>
 
-            <h1>
-                Job Seeker Dashboard
-            </h1>
-
-
-            <h3>
-                Find Work Near You
-            </h3>
-
+            <h3>Find Work Near You</h3>
 
             <p>
                 Find shops and businesses looking for
                 workers in your nearby area.
             </p>
 
-
             <div class="dashboard-buttons">
-
 
                 <button
                     type="button"
                     onclick="document.getElementById('jobsContainer').scrollIntoView({behavior:'smooth'})">
-
                     Find Nearby Jobs
-
                 </button>
-
 
                 <button
                     type="button"
                     onclick="location.href='myapplications.html'">
-
                     My Applications
-
                 </button>
 
-
             </div>
-
-
         </div>
 
-
-
-        <!-- =========================================
-             PROFILE COMPLETION SECTION
-        ========================================== -->
-
+        <!-- PROFILE COMPLETION -->
         <section class="profile-status-section">
-
 
             <div class="profile-status-card">
 
-
-                <!-- PROFILE ICON -->
-
                 <div class="profile-status-icon">
-
                     👤
-
                 </div>
-
-
-
-                <!-- PROFILE CONTENT -->
 
                 <div class="profile-status-content">
 
-
-                    <h2>
-                        Complete Your Profile
-                    </h2>
-
+                    <h2>Complete Your Profile</h2>
 
                     <p id="profileStatusText">
-
-                        Complete your profile to apply
-                        for jobs.
-
+                        Complete your profile to apply for jobs.
                     </p>
 
-
-
-                    <!-- PROGRESS BAR -->
-
                     <div class="profile-progress">
-
                         <div
                             id="profileProgressBar"
                             class="profile-progress-bar">
                         </div>
-
                     </div>
-
-
-
-                    <!-- PROGRESS TEXT -->
 
                     <p
                         id="profileProgressText"
                         class="profile-progress-text">
-
                         Checking profile...
-
                     </p>
-
-
-
-                    <!-- PROFILE BUTTON -->
 
                     <button
                         type="button"
                         id="profileButton"
                         onclick="window.location.href='profile.html'">
-
                         Complete Profile →
-
                     </button>
 
-
                 </div>
-
-
             </div>
-
-
         </section>
 
-
-
-        <!-- =========================================
-             SEARCH SECTION
-        ========================================== -->
-
+        <!-- SEARCH SECTION -->
         <div class="search-box">
-
 
             <input
                 type="text"
@@ -212,60 +136,55 @@
                 placeholder="Search jobs by title or shop..."
             >
 
-
             <input
                 type="text"
                 id="locationInput"
                 placeholder="Enter location..."
             >
 
-
-            <button
-                id="searchBtn">
-
+            <button id="searchBtn">
                 Search
-
             </button>
 
-
-            <button
-                id="clearBtn">
-
+            <button id="clearBtn">
                 Clear
-
             </button>
-
 
         </div>
 
+        <!-- JOBS MAP -->
+        <section class="jobs-map-section">
 
+            <h2>📍 Nearby Jobs Map</h2>
 
-        <!-- =========================================
-             JOBS SECTION
-        ========================================== -->
+            <p class="map-info">
+                Explore jobs posted by employers in your state.
+                Click a marker to view job details.
+            </p>
 
-        <section
-            id="jobsContainer">
+            <div id="jobsMap"></div>
 
-            <p>
-                Loading jobs...
+            <p id="mapStatus">
+                Loading map...
             </p>
 
         </section>
 
+        <!-- JOB LIST -->
+        <section id="jobsContainer">
+
+            <p>Loading jobs...</p>
+
+        </section>
 
     </main>
 
+    <!-- Leaflet Map JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-
-    <!-- =========================================
-         JAVASCRIPT
-    ========================================== -->
-
+    <!-- Project JavaScript -->
     <script src="jobs.js"></script>
     <script src="welcome.js"></script>
 
-
 </body>
-
 </html>
