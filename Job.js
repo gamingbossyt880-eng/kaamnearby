@@ -16,6 +16,15 @@ const jobSchema = new mongoose.Schema({
         type: String,
         required: true
     },
+    latitude: {
+    type: Number,
+    default: null
+},
+
+longitude: {
+    type: Number,
+    default: null
+},
 
     salary: {
         type: String,
