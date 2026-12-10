@@ -34,17 +34,29 @@ setTimeout(() => {
     let marker = null;
     
 
-// AUTOMATIC LOCATION SEARCH
+// FAST AUTOMATIC LOCATION SEARCH
+
 const locationInput = document.getElementById("location");
 const mapMessage = document.getElementById("mapMessage");
 
 let searchTimer;
+let searchController = null;
+let lastSearch = "";
 
 async function findLocation() {
 
     const address = locationInput.value.trim();
 
-    if (address.length < 3) return;
+    if (address.length < 3 || address === lastSearch) return;
+
+    lastSearch = address;
+
+    // Cancel previous search
+    if (searchController) {
+        searchController.abort();
+    }
+
+    searchController = new AbortController();
 
     mapMessage.innerText = "Searching location...";
 
@@ -53,17 +65,21 @@ async function findLocation() {
         const response = await fetch(
             "https://photon.komoot.io/api/?q=" +
             encodeURIComponent(address + ", India") +
-            "&limit=5&lang=en"
+            "&limit=1&lang=en",
+            {
+                signal: searchController.signal
+            }
         );
 
         if (!response.ok) {
-            throw new Error("Location search failed");
+            throw new Error("Search failed");
         }
 
         const data = await response.json();
 
         if (!data.features || data.features.length === 0) {
-            mapMessage.innerText = "Location not found. Enter a more detailed address.";
+            mapMessage.innerText = "Location not found.";
+            lastSearch = "";
             return;
         }
 
@@ -83,22 +99,31 @@ async function findLocation() {
 
         map.setView([latitude, longitude], 16);
 
-        mapMessage.innerText = "Location found! Pin moved automatically.";
+        mapMessage.innerText = "Location found!";
 
     } catch (error) {
 
-        console.error("LOCATION SEARCH ERROR:", error);
-
-        mapMessage.innerText = "Search failed. Please try again.";
+        if (error.name !== "AbortError") {
+            console.error("LOCATION SEARCH ERROR:", error);
+            mapMessage.innerText = "Search failed. Try again.";
+            lastSearch = "";
+        }
 
     }
 }
 
-// Search automatically while typing
+// Search after 400 milliseconds
 locationInput.addEventListener("input", () => {
 
     clearTimeout(searchTimer);
 
-    searchTimer = setTimeout(findLocation, 1000);
+    lastSearch = "";
+
+    if (searchController) {
+        searchController.abort();
+    }
+
+    searchTimer = setTimeout(findLocation, 400);
 
 });
+
