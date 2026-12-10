@@ -34,6 +34,7 @@ setTimeout(() => {
     let marker = null;
     
 
+
 // FAST AUTOMATIC LOCATION SEARCH
 
 const locationInput = document.getElementById("location");
