@@ -401,6 +401,7 @@ app.get("/api/jobs", async (req, res) => {
 // POST JOB
 // =====================================================
 
+
 app.post("/api/jobs", async (req, res) => {
 
     try {
@@ -409,12 +410,13 @@ app.post("/api/jobs", async (req, res) => {
             jobTitle,
             shopName,
             location,
+            latitude,
+            longitude,
             salary,
             workingHours,
             description,
             employerEmail
         } = req.body;
-
 
         if (
             !jobTitle ||
@@ -427,19 +429,37 @@ app.post("/api/jobs", async (req, res) => {
         ) {
 
             return res.status(400).json({
-
                 message: "Please fill all fields"
-
             });
 
         }
 
+        // Check coordinates if provided
+        if (
+            (latitude != null && !Number.isFinite(Number(latitude))) ||
+            (longitude != null && !Number.isFinite(Number(longitude)))
+        ) {
+
+            return res.status(400).json({
+                message: "Invalid map coordinates"
+            });
+
+        }
 
         const job = new Job({
 
             jobTitle: jobTitle,
             shopName: shopName,
             location: location,
+
+            latitude: latitude != null
+                ? Number(latitude)
+                : null,
+
+            longitude: longitude != null
+                ? Number(longitude)
+                : null,
+
             salary: salary,
             workingHours: workingHours,
             description: description,
@@ -447,25 +467,18 @@ app.post("/api/jobs", async (req, res) => {
 
         });
 
-
         await job.save();
-
 
         res.status(201).json({
 
             message: "Job posted successfully!",
-
             job: job
 
         });
 
-
     } catch (error) {
 
-        console.error(
-            "POST JOB ERROR:",
-            error
-        );
+        console.error("POST JOB ERROR:", error);
 
         res.status(500).json({
 
