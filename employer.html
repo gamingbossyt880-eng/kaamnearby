@@ -151,15 +151,25 @@
                     </div>
 
 
-                    <div class="form-group">
-                        <label>Job Location</label>
+                    
+<div class="form-group full-width">
+    <label>Job Location</label>
 
-                        <input
-                            type="text"
-                            id="location"
-                            placeholder="e.g. Greater Noida"
-                            required>
-                    </div>
+    <input
+        type="text"
+        id="location"
+        placeholder="Enter area or business address"
+        required>
+        
+    <p>Select the exact job location on the map.</p>
+
+    <div id="employerMap" style="height: 350px; width: 100%; margin-top: 12px; border-radius: 12px;"></div>
+
+    <input type="hidden" id="latitude">
+    <input type="hidden" id="longitude">
+
+    <p id="mapMessage">Click on the map to select job location.</p>
+</div>
 
 
                     <div class="form-group">
