@@ -9,6 +9,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     const locationInput = document.getElementById("locationInput");
     const clearBtn = document.getElementById("clearBtn");
 
+    const mapElement = document.getElementById("jobsMap");
+    const mapStatus = document.getElementById("mapStatus");
+
     // LOGIN DETAILS
     const applicantEmail = localStorage.getItem("userEmail");
     const applicantName = localStorage.getItem("userName");
@@ -18,6 +21,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     let appliedJobIds = [];
     let profileComplete = false;
     let profileState = "";
+
+    // MAP VARIABLES
+    let jobsMap = null;
+    let markersLayer = null;
 
     // ======================================
     // LOGIN CHECK
@@ -33,6 +40,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     // ======================================
 
     function hasValue(value) {
+
         if (Array.isArray(value)) {
             return value.length > 0;
         }
@@ -43,7 +51,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     function escapeHTML(value) {
+
         return String(value ?? "").replace(/[&<>"']/g, char => {
+
             const entities = {
                 "&": "&amp;",
                 "<": "&lt;",
@@ -56,7 +66,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
     }
 
-    // Extract state from location
+    // EXTRACT STATE FROM LOCATION
     // Example: Gurugram, Haryana -> Haryana
 
     function getState(location) {
@@ -74,12 +84,220 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     // ======================================
+    // INITIALIZE JOBS MAP
+    // ======================================
+
+    function initializeJobsMap() {
+
+        if (!mapElement) {
+            return;
+        }
+
+        if (typeof L === "undefined") {
+
+            if (mapStatus) {
+                mapStatus.innerText =
+                    "Map could not load. Please refresh the page.";
+            }
+
+            return;
+        }
+
+        // PREVENT INITIALIZING MAP TWICE
+
+        if (jobsMap) {
+            return;
+        }
+
+        // DEFAULT LOCATION: DELHI
+
+        jobsMap = L.map("jobsMap").setView(
+            [28.6139, 77.2090],
+            6
+        );
+
+        // OPENSTREETMAP TILES
+
+        L.tileLayer(
+            "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+            {
+                attribution: "&copy; OpenStreetMap contributors",
+                maxZoom: 19
+            }
+        ).addTo(jobsMap);
+
+        // MARKERS LAYER
+
+        markersLayer = L.layerGroup().addTo(jobsMap);
+
+        if (mapStatus) {
+            mapStatus.innerText =
+                "Map loaded. Loading nearby jobs...";
+        }
+
+        // FIX MAP DISPLAY SIZE
+
+        setTimeout(() => {
+
+            if (jobsMap) {
+                jobsMap.invalidateSize();
+            }
+
+        }, 300);
+    }
+
+    // ======================================
+    // UPDATE JOBS MAP
+    // ======================================
+
+    function updateJobsMap(jobList) {
+
+        if (!jobsMap || !markersLayer) {
+            return;
+        }
+
+        // REMOVE OLD MARKERS
+
+        markersLayer.clearLayers();
+
+        let markerCount = 0;
+        const markerLocations = [];
+
+        // ADD NEW MARKERS
+
+        jobList.forEach(job => {
+
+            const latitude = Number(job.latitude);
+            const longitude = Number(job.longitude);
+
+            // CHECK VALID COORDINATES
+
+            if (
+                job.latitude === null ||
+                job.latitude === undefined ||
+                job.longitude === null ||
+                job.longitude === undefined ||
+                job.latitude === "" ||
+                job.longitude === "" ||
+                !Number.isFinite(latitude) ||
+                !Number.isFinite(longitude) ||
+                latitude < -90 ||
+                latitude > 90 ||
+                longitude < -180 ||
+                longitude > 180
+            ) {
+                return;
+            }
+
+            // CREATE MARKER
+
+            const marker = L.marker([
+                latitude,
+                longitude
+            ]);
+
+            // MARKER POPUP DETAILS
+
+            const popupContent = `
+                <div style="min-width:180px;">
+
+                    <h3>
+                        ${escapeHTML(job.jobTitle || "Job")}
+                    </h3>
+
+                    <p>
+                        <strong>Shop:</strong>
+                        ${escapeHTML(job.shopName || "Not provided")}
+                    </p>
+
+                    <p>
+                        <strong>Location:</strong>
+                        ${escapeHTML(job.location || "Not provided")}
+                    </p>
+
+                    <p>
+                        <strong>Salary:</strong>
+                        ${escapeHTML(job.salary || "Not provided")}
+                    </p>
+
+                    <p>
+                        <strong>Working Hours:</strong>
+                        ${escapeHTML(job.workingHours || "Not provided")}
+                    </p>
+
+                </div>
+            `;
+
+            marker.bindPopup(popupContent);
+
+            marker.addTo(markersLayer);
+
+            markerLocations.push([
+                latitude,
+                longitude
+            ]);
+
+            markerCount++;
+
+        });
+
+        // UPDATE MAP MESSAGE
+
+        if (mapStatus) {
+
+            if (markerCount > 0) {
+
+                mapStatus.innerText =
+                    markerCount + " job location(s) shown on map.";
+
+            } else {
+
+                mapStatus.innerText =
+                    "No jobs with saved map coordinates are available for this search.";
+            }
+        }
+
+        // ZOOM TO MARKERS
+
+        if (markerLocations.length > 0) {
+
+            if (markerLocations.length === 1) {
+
+                jobsMap.setView(markerLocations[0], 13);
+
+            } else {
+
+                const bounds = L.latLngBounds(markerLocations);
+
+                jobsMap.fitBounds(bounds, {
+                    padding: [35, 35],
+                    maxZoom: 13
+                });
+            }
+
+        } else {
+
+            // DEFAULT VIEW IF NO MARKERS
+
+            jobsMap.setView(
+                [28.6139, 77.2090],
+                6
+            );
+        }
+
+        setTimeout(() => {
+            jobsMap.invalidateSize();
+        }, 100);
+    }
+
+    // ======================================
     // CHECK JOB SEEKER PROFILE
     // ======================================
 
     async function checkJobSeekerProfile() {
 
         if (userRole !== "jobseeker") {
+
             profileComplete = true;
             return true;
         }
@@ -137,7 +355,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             const profile = await response.json();
 
-            // Get saved profile location/state
+            // GET SAVED PROFILE STATE
+
             profileState = getState(
                 profile.state || profile.location
             );
@@ -151,7 +370,14 @@ document.addEventListener("DOMContentLoaded", async () => {
             if (hasValue(profile.phone)) completed++;
             if (hasValue(profile.skills)) completed++;
             if (hasValue(profile.experience)) completed++;
-            if (hasValue(profile.location) || hasValue(profile.state)) completed++;
+
+            if (
+                hasValue(profile.location) ||
+                hasValue(profile.state)
+            ) {
+                completed++;
+            }
+
             if (hasValue(profile.photo)) completed++;
 
             // UPDATE PROGRESS
@@ -254,7 +480,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
                         const jobId = application.jobId;
 
-                        if (typeof jobId === "object" && jobId !== null) {
+                        if (
+                            typeof jobId === "object" &&
+                            jobId !== null
+                        ) {
                             return String(jobId._id || "");
                         }
 
@@ -273,6 +502,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             jobsContainer.innerHTML =
                 "<p>Cannot connect to server. Please try again.</p>";
+
+            if (mapStatus) {
+                mapStatus.innerText = "Unable to load jobs.";
+            }
         }
     }
 
@@ -283,6 +516,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     function filterJobsByState() {
 
         if (userRole !== "jobseeker") {
+
             displayJobs(jobs);
             return;
         }
@@ -291,16 +525,22 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             jobsContainer.innerHTML = `
                 <div class="no-jobs">
+
                     <h3>Location Required</h3>
+
                     <p>
                         Please add your State/Location
                         in your profile to see nearby jobs.
                     </p>
+
                     <button onclick="window.location.href='profile.html'">
                         Complete Profile
                     </button>
+
                 </div>
             `;
+
+            updateJobsMap([]);
 
             return;
         }
@@ -318,16 +558,22 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             jobsContainer.innerHTML = `
                 <div class="no-jobs">
+
                     <h3>No Jobs Available</h3>
+
                     <p>
                         Currently, there are no jobs available
                         in your state.
                     </p>
+
                     <p>
                         Your State: ${escapeHTML(profileState)}
                     </p>
+
                 </div>
             `;
+
+            updateJobsMap([]);
 
             return;
         }
@@ -342,6 +588,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     function displayJobs(jobList) {
 
         jobsContainer.innerHTML = "";
+
+        // UPDATE MAP WITH SAME FILTERED JOBS
+
+        updateJobsMap(jobList);
 
         if (jobList.length === 0) {
 
@@ -383,7 +633,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             jobCard.innerHTML = `
 
-                <h2>${escapeHTML(job.jobTitle || "Job")}</h2>
+                <h2>
+                    ${escapeHTML(job.jobTitle || "Job")}
+                </h2>
 
                 <p>
                     <strong>Shop:</strong>
@@ -458,6 +710,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         // PREVENT DUPLICATE APPLICATION
 
         if (appliedJobIds.includes(String(jobId))) {
+
             alert("You have already applied for this job.");
             return;
         }
@@ -572,6 +825,8 @@ document.addEventListener("DOMContentLoaded", async () => {
             return jobMatches && locationMatches;
         });
 
+        // UPDATE BOTH JOB LIST AND MAP
+
         displayJobs(filteredJobs);
     }
 
@@ -632,6 +887,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     // ======================================
     // START
     // ======================================
+
+    initializeJobsMap();
 
     await checkJobSeekerProfile();
 
