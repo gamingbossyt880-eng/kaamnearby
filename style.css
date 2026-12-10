@@ -5314,4 +5314,13 @@ a {
         transform: translate(-50%, 0);
     }
 }
+#employerMap {
+    height: 350px !important;
+    width: 100% !important;
+    display: block;
+    z-index: 1;
+}
 
+#employerMap img {
+    max-width: none !important;
+}
