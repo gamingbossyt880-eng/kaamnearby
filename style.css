@@ -5270,3 +5270,48 @@ a {
     font-size: 0.75rem;
     font-weight: 600;
 }
+
+/* Welcome Popup Animation */
+
+.welcome-popup {
+    position: fixed;
+    top: 25px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    color: white;
+    padding: 18px 35px;
+    border-radius: 15px;
+    text-align: center;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+    z-index: 99999;
+    animation: welcomeShow 0.5s ease;
+}
+
+.welcome-popup h2 {
+    margin: 0 0 5px;
+    font-size: 25px;
+}
+
+.welcome-popup p {
+    margin: 0;
+    font-size: 14px;
+}
+
+.welcome-popup.welcome-hide {
+    opacity: 0;
+    transition: opacity 0.4s ease;
+}
+
+@keyframes welcomeShow {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate(-50%, 0);
+    }
+}
+
