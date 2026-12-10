@@ -32,6 +32,74 @@ setTimeout(() => {
 }, 500);
 
     let marker = null;
+    
+// AUTOMATIC LOCATION SEARCH
+const locationInput = document.getElementById("location");
+const mapMessage = document.getElementById("mapMessage");
+
+async function findLocation() {
+
+    const address = locationInput.value.trim();
+
+    if (!address) return;
+
+    mapMessage.innerText = "Searching location...";
+
+    try {
+
+        const response = await fetch(
+            "https://photon.komoot.io/api/?q=" +
+            encodeURIComponent(address + ", India") +
+            "&limit=1"
+        );
+
+        const data = await response.json();
+
+        if (!data.features || data.features.length === 0) {
+            mapMessage.innerText = "Location not found. Try a more detailed address.";
+            return;
+        }
+
+        const coordinates = data.features[0].geometry.coordinates;
+
+        const longitude = coordinates[0];
+        const latitude = coordinates[1];
+
+        document.getElementById("latitude").value = latitude;
+        document.getElementById("longitude").value = longitude;
+
+        if (marker) {
+            map.removeLayer(marker);
+        }
+
+        marker = L.marker([latitude, longitude]).addTo(map);
+
+        map.setView([latitude, longitude], 15);
+
+        mapMessage.innerText = "Location found! Pin updated automatically.";
+
+    } catch (error) {
+
+        console.error("LOCATION SEARCH ERROR:", error);
+
+        mapMessage.innerText = "Unable to find location. Please try again.";
+
+    }
+}
+
+// Search when employer finishes typing
+locationInput.addEventListener("change", findLocation);
+
+// Also search when employer presses Enter
+locationInput.addEventListener("keydown", (event) => {
+
+    if (event.key === "Enter") {
+        event.preventDefault();
+        findLocation();
+    }
+
+});
+
 
     map.on("click", (event) => {
 
