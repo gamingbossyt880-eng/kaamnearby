@@ -22,9 +22,14 @@ document.addEventListener("DOMContentLoaded", () => {
     // MAP SETUP
     const map = L.map("employerMap").setView([28.6139, 77.2090], 11);
 
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        attribution: "&copy; OpenStreetMap contributors"
-    }).addTo(map);
+   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: "&copy; OpenStreetMap contributors",
+    maxZoom: 19
+}).addTo(map);
+
+setTimeout(() => {
+    map.invalidateSize();
+}, 500);
 
     let marker = null;
 
